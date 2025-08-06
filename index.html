@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دروستکەرێ سیڤیان</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700&family=Lalezar&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { 
+            --gold: #D4AF37; 
+            --dark-bg: #121212; 
+            --medium-bg: #1E1E1E; 
+            --light-bg: #2a2a2a; 
+            --text-color: #E0E0E0;
+            --font-main: 'Noto Kufi Arabic', sans-serif;
+            --font-title: 'Lalezar', cursive;
+        }
+        body { 
+            background-color: var(--dark-bg ); 
+            color: var(--text-color); 
+            font-family: var(--font-main);
+            direction: rtl; 
+            margin: 0; 
+            padding: 20px; 
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+        .modal-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0, 0, 0, 0.85); 
+            backdrop-filter: blur(10px); 
+            display: flex; align-items: center; justify-content: center; 
+            z-index: 1000; 
+            transition: opacity 0.5s, visibility 0.5s;
+            opacity: 0; visibility: hidden;
+        }
+        .modal-overlay.visible { opacity: 1; visibility: visible; }
+        .modal-content { 
+            background: var(--medium-bg); 
+            padding: 30px 40px; 
+            border-radius: 15px; 
+            border: 1px solid var(--gold); 
+            text-align: center; 
+            max-width: 90%; width: 450px;
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 50px rgba(0,0,0,0.7);
+        }
+        .modal-overlay.visible .modal-content { transform: scale(1) translateY(0); }
+        #activation-modal .key-icon { font-size: 4rem; color: var(--gold); margin-bottom: 15px; text-shadow: 0 0 20px var(--gold); }
+        #activation-modal h2 { font-family: var(--font-title); color: var(--gold); font-size: 2.2rem; margin: 0 0 10px; }
+        #activation-modal .key-message { font-size: 1.1rem; color: #ccc; margin-bottom: 25px; }
+        .modal-button, .button {
+            display: block; width: 100%; padding: 15px; margin-top: 15px;
+            font-size: 1.2em; font-weight: bold; cursor: pointer; 
+            border-radius: 8px; border: 2px solid var(--gold); 
+            transition: all 0.3s ease; text-decoration: none;
+            text-align: center; box-sizing: border-box;
+            background-color: var(--gold); color: var(--dark-bg);
+        }
+        .modal-button:hover, .button:hover { background-color: #e6c35c; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4); }
+        #close-modal-btn, #free-continue-btn { background-color: transparent; color: var(--gold); }
+        #close-modal-btn:hover, #free-continue-btn:hover { background-color: var(--gold); color: var(--dark-bg); }
+        #main-content { animation: fadeIn 1s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        header { text-align: center; margin-bottom: 40px; width: 100%; }
+        header h1 { color: var(--gold); font-size: 3.5em; margin: 0; font-family: var(--font-title); }
+        header p { font-size: 1.2em; margin-top: 5px; color: #aaa; }
+        .main-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; width: 100%; max-width: 1600px; margin: auto; }
+        .form-container, .cv-preview-container { background-color: var(--medium-bg); padding: 30px; border-radius: 12px; border: 1px solid #333; transition: all 0.3s; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+        .form-container:hover, .cv-preview-container:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(212, 175, 55, 0.15); border-color: var(--gold); }
+        .form-container { flex: 2; min-width: 320px; max-width: 600px; }
+        .cv-preview-container { flex: 1.5; min-width: 320px; display: none; animation: fadeIn 0.8s; }
+        .form-step { display: none; animation: fadeIn 0.6s; }
+        .form-step.active { display: block; }
+        h2, h3 { font-family: var(--font-title); letter-spacing: 1px; color: var(--gold); border-bottom: 2px solid var(--gold); padding-bottom: 10px; margin-top: 0; margin-bottom: 25px; }
+        h3 { border: none; padding-bottom: 5px; margin-top: 25px; }
+        input, textarea, select, button { width: 100%; padding: 14px; margin-bottom: 18px; border-radius: 8px; border: 1px solid #444; background-color: var(--light-bg); color: var(--text-color); font-size: 1em; box-sizing: border-box; font-family: var(--font-main); transition: all 0.3s; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 8px rgba(212, 175, 55, 0.5); }
+        label { display: block; margin-bottom: 8px; color: #ccc; }
+        .navigation-buttons { display: flex; gap: 10px; justify-content: space-between; margin-top: 20px; }
+        .navigation-buttons button { background-color: var(--gold); color: var(--dark-bg); border: none; font-weight: bold; cursor: pointer; transition: all 0.3s; width: 100%; }
+        .navigation-buttons button:hover { background-color: #e6c35c; transform: scale(1.02); }
+        .navigation-buttons button.prev { background-color: var(--light-bg); color: var(--gold); border: 1px solid var(--gold); }
+        .navigation-buttons button.prev:hover { background-color: var(--gold); color: var(--dark-bg); }
+        .step-indicator { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; }
+        .step-indicator .step { width: 40px; height: 40px; border-radius: 50%; background-color: var(--light-bg); border: 2px solid var(--gold); color: var(--gold); display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.4s ease; cursor: pointer; font-size: 1.2rem; }
+        .step-indicator .step.active { background-color: var(--gold); color: var(--dark-bg); transform: scale(1.2); box-shadow: 0 0 15px rgba(212, 175, 55, 0.7); }
+        #cv-preview { background-color: #FFFFFF; color: #000000; font-family: var(--font-main); border: 1px solid #ddd; box-shadow: 0 0 15px rgba(0,0,0,0.1); position: sticky; top: 20px; transition: all 0.5s ease-in-out; border-radius: 8px; aspect-ratio: 210 / 297; width: 100%; overflow: hidden; }
+        .cv-content { padding: 25px; height: 100%; box-sizing: border-box; overflow-y: auto; }
+        .template-selector { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 15px; margin-bottom: 10px; }
+        .template-thumb { width: 100%; height: 140px; border: 3px solid var(--gold); border-radius: 8px; cursor: pointer; transition: all 0.3s; background-color: #fff; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--dark-bg); font-size: 1em; padding: 5px; font-weight: bold; background-size: cover; background-position: center; position: relative; overflow: hidden; }
+        .template-thumb span { background-color: rgba(255, 255, 255, 0.8); padding: 2px 8px; border-radius: 4px; }
+        .template-thumb:hover { transform: scale(1.05); box-shadow: 0 0 10px rgba(212, 175, 55, 0.5); }
+        .template-thumb.active { border-color: #fff; box-shadow: 0 0 15px 3px var(--gold); transform: scale(1.1); }
+        .template-note { text-align: center; color: #aaa; font-style: italic; margin-top: 15px; }
+        hr { border: none; border-top: 1px solid #333; margin: 25px 0; }
+        #job-opportunities-box { position: fixed; bottom: 20px; left: 20px; background: linear-gradient(45deg, var(--gold), #ffdf70); color: var(--dark-bg); padding: 15px 30px; border-radius: 50px; font-family: var(--font-title); font-size: 1.3em; cursor: pointer; z-index: 999; pointer-events: auto; box-shadow: 0 5px 25px rgba(212, 175, 55, 0.6); transition: all 0.3s ease; display: flex; align-items: center; gap: 12px; animation: pulse 2s infinite; }
+        #job-opportunities-box:hover { transform: scale(1.08); box-shadow: 0 8px 30px rgba(212, 175, 55, 0.8); animation-play-state: paused; }
+        @keyframes pulse { 0% { box-shadow: 0 5px 25px rgba(212, 175, 55, 0.5); } 70% { box-shadow: 0 5px 35px rgba(212, 175, 55, 0.8); } 100% { box-shadow: 0 5px 25px rgba(212, 175, 55, 0.5); } }
+        .pro-feature.disabled { opacity: 0.5; pointer-events: none; position: relative; }
+        .pro-feature.disabled::before { content: '🔒'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2rem; color: var(--gold); background-color: rgba(0, 0, 0, 0.7); padding: 5px 10px; border-radius: 50%; z-index: 10; }
+        .cv-pic { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.2); }
+        .cv-pic-placeholder { width: 120px; height: 120px; border-radius: 50%; background-color: #e0e0e0; border: 4px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.2); }
+        .cv-name { font-family: var(--font-title); font-size: 2rem; color: #333; }
+        .cv-job-title { font-size: 1.1rem; color: #555; }
+        .cv-section h3 { font-family: var(--font-title); font-size: 1.3rem; color: var(--gold); border-bottom: 2px solid #eee; padding-bottom: 5px; margin-bottom: 10px; }
+        .cv-section ul { list-style: none; padding-right: 0; margin: 0; }
+        .cv-section li { margin-bottom: 8px; }
+        .cv-contact-info p { display: flex; align-items: center; margin-bottom: 8px; }
+        .cv-contact-info i { color: var(--gold); width: 20px; text-align: center; margin-left: 10px; }
+        .cv-skills span { background-color: #eee; padding: 4px 10px; border-radius: 15px; margin-left: 5px; display: inline-block; margin-bottom: 5px; font-size: 0.9em; }
+        .template-1-style .cv-content { display: grid; grid-template-columns: 1fr 2.5fr; gap: 20px; }
+        .template-1-style .cv-sidebar { background-color: #f0f0f0; padding: 20px; }
+        .template-1-style .cv-main { padding: 20px; }
+        .template-1-style .cv-pic, .template-1-style .cv-pic-placeholder { margin: 0 auto 15px; display: block; }
+        .template-1-style .cv-name { text-align: center; }
+        .template-1-style .cv-job-title { text-align: center; margin-bottom: 20px; }
+        @media (max-width: 992px) { .main-container { flex-direction: column; } .cv-preview-container { margin-top: 20px; width: 100%; max-width: 600px; } #cv-preview { position: relative; top: 0; } }
+        @media (max-width: 768px) { body { padding: 10px; } header h1 { font-size: 2.5em; } .step-indicator .step { width: 35px; height: 35px; font-size: 1rem; } #job-opportunities-box { font-size: 1em; padding: 12px 20px; bottom: 10px; left: 10px; } .modal-content { padding: 20px; } }
+    </style>
+</head>
+<body>
+    <!-- مۆدالا چالاککرنێ -->
+    <div id="activation-modal" class="modal-overlay visible">
+        <div class="modal-content">
+            <div class="key-icon">🔑</div>
+            <h2>دروستکەرێ سیڤیان</h2>
+            <p class="key-message">بۆ مفاوەرگرتنێ ژ هەمی تایبەتمەندیان، کلیلا خو داخل بکە یان بێ بەرامبەر بەردەوام بە.</p>
+            <div id="key-input-section">
+                <input type="text" id="pro-key-input" placeholder="کلیلا خو لێرە داخل بکە">
+                <button id="activate-pro-btn" class="modal-button">چالاککرن</button>
+            </div>
+            <p id="error-message" style="color: #ff6b6b; display: none; margin-top: 10px;">کلیلا داخلکری یا خەلەتە!</p>
+            <hr style="border-color: #444; margin: 20px 0;">
+            <button id="free-continue-btn" class="modal-button">بێ بەرامبەر بەردەوام بە</button>
+        </div>
+    </div>
+
+    <!-- مۆدالا دەلیڤێن کاری -->
+    <div id="jobs-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="icon"><i class="fas fa-briefcase fa-3x" style="color:var(--gold); margin-bottom:15px;"></i></div>
+            <h2>دەلیڤێن کاری</h2>
+            <p>دێ شێی سیڤییا خو بۆ مە فرێکەی دا کو د پرۆژە و دەلیڤەیێن کاری یێن داهاتی دا مفایی ژێ وەربگرین.  
+  
+سیڤیێ ب رێکا تێلێگرامی بۆ ئەکاونتێ <strong>@avatech0</strong> فرێکە.</p>
+            <a href="tg://resolve?domain=avatech0" class="button" target="_blank"><i class="fab fa-telegram-plane"></i> فرێکرن ب رێکا تێلێگرامی</a>
+            <button id="close-modal-btn" type="button" class="button">داخستن</button>
+        </div>
+    </div>
+
+    <!-- ناڤەروکا سەرەکی -->
+    <div id="main-content" style="display: none;">
+        <header>
+            <h1>CV Builder</h1>
+            <p>سیڤییا خو ب ٤ قۆناغێن سانەهی و ب دیزاینەکا پروفێشنال دروست بکە</p>
+        </header>
+        <div class="main-container">
+            <div class="form-container">
+                <div class="step-indicator">
+                    <div class="step active" data-step="1">1</div><div class="step" data-step="2">2</div><div class="step" data-step="3">3</div><div class="step" data-step="4">4</div>
+                </div>
+                <form id="cv-form" onsubmit="return false;">
+                    <div id="step-1" class="form-step active">
+                        <h2>قۆناغا ١: زانیاریێن کەسی</h2>
+                        <label for="name-input">ناڤێ تە سێ قولی...</label><input type="text" id="name-input" placeholder="بۆ نموونە: ئاراز احمد علی" required>
+                        <label for="job-title-input">ناڤ و نیشانێ کاری</label><input type="text" id="job-title-input" placeholder="بۆ نموونە: پروگرامەر" required>
+                        <label for="profile-pic-input">وێنێ خو باربکە</label><input type="file" id="profile-pic-input" accept="image/*" style="padding: 10px; border-style: dashed;">
+                        <div class="navigation-buttons"><button type="button" class="nav-btn next">دویفدا</button></div>
+                    </div>
+                    <div id="step-2" class="form-step">
+                        <h2>قۆناغا ٢: پەیوەندی و کورتە</h2>
+                        <label for="email-input">ئیمێل</label><input type="email" id="email-input" placeholder="example@email.com" required>
+                        <label for="phone-input">ژمارا تەلەفۆنێ</label><input type="tel" id="phone-input" placeholder="0750 123 4567">
+                        <label for="address-input">ناڤ و نیشان</label><input type="text" id="address-input" placeholder="بۆ نموونە: دهوک، مالتا">
+                        <label for="summary-input">کورتە</label><textarea id="summary-input" placeholder="کورتەیەکا سەرنجراکێش لسەر خو و شیانێن خو بنڤیسە..." rows="4"></textarea>
+                        <div class="navigation-buttons"><button type="button" class="nav-btn prev">زڤرین</button><button type="button" class="nav-btn next">دویفدا</button></div>
+                    </div>
+                    <div id="step-3" class="form-step">
+                        <h2>قۆناغا ٣: شارەزایی و باوەرنامە</h2>
+                        <label for="experience-input">شارەزاییا کاری</label><textarea id="experience-input" placeholder="هەر شارەزاییەکا کاری لسەر دێرەکا جودا بنڤیسە..." rows="4"></textarea>
+                        <label for="education-input">باوەرنامە</label><textarea id="education-input" placeholder="هەر باوەرنامەیەکێ لسەر دێرەکا جودا بنڤیسە..." rows="4"></textarea>
+                        <label for="skills-input">شیان</label><textarea id="skills-input" placeholder="شیانێن خو بنڤیسە و ب کۆما (,) ژێک جودا بکە..." rows="3"></textarea>
+                        <div class="navigation-buttons"><button type="button" class="nav-btn prev">زڤرین</button><button type="button" class="nav-btn next">دویفدا</button></div>
+                    </div>
+                    <div id="step-4" class="form-step">
+                        <h2>قۆناغا ٤: تێمپلێت و چاپکرن</h2>
+                        <div class="pro-feature">
+                            <h3>تێمپلێتێ خو هەلبژێرە</h3>
+                            <div id="template-selector-container" class="template-selector"></div>
+                            <p class="template-note">چاڤەرێ دیزاینێن باشتر ببن.</p>
+                        </div>
+                        <hr>
+                        <h3>کردار</h3>
+                        <button type="button" id="print-cv-btn" class="modal-button">چاپکرن (PDF)</button>
+                        <button type="button" id="capture-cv-btn" class="modal-button">وێنەگرتن (PNG)</button>
+                        <div class="navigation-buttons"><button type="button" class="nav-btn prev">زڤرین</button></div>
+                    </div>
+                </form>
+            </div>
+            <div class="cv-preview-container"><div id="cv-preview"></div></div>
+        </div>
+    </div>
+
+    <div id="job-opportunities-box"><i class="fas fa-briefcase"></i><span>دەلیڤێن کاری</span></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // دیارکرنا ئێلێمێنتان
+            const activationModal = document.getElementById('activation-modal');
+            const jobsModal = document.getElementById('jobs-modal');
+            const mainContent = document.getElementById('main-content');
+            const cvPreviewContainer = document.querySelector('.cv-preview-container');
+            const formContainer = document.querySelector('.form-container');
+            const form = document.getElementById('cv-form');
+            const cvPreview = document.getElementById('cv-preview');
+            const templateContainer = document.getElementById('template-selector-container');
+            
+            let currentStep = 1;
+            let picUrl = null;
+            let isPro = false;
+
+            // فەنکشنێن گشتی
+            const showModal = (modal) => modal.classList.add('visible');
+            const hideModal = (modal) => modal.classList.remove('visible');
+
+            const updateProFeatures = () => {
+                document.querySelectorAll('.pro-feature').forEach(feature => {
+                    feature.classList.toggle('disabled', !isPro);
+                });
+            };
+
+            const startApp = (proStatus) => {
+                isPro = proStatus;
+                document.body.classList.toggle('pro-activated', isPro);
+                hideModal(activationModal);
+                mainContent.style.display = 'block';
+                updateProFeatures();
+                createTemplateSelector();
+                goToStep(1);
+            };
+
+            const goToStep = (stepNumber) => {
+                currentStep = stepNumber;
+                document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+                document.getElementById(`step-${currentStep}`)?.classList.add('active');
+                
+                document.querySelectorAll('.step-indicator .step').forEach(s => {
+                    s.classList.toggle('active', parseInt(s.dataset.step) === currentStep);
+                });
+
+                if (currentStep === 4) {
+                    cvPreviewContainer.style.display = 'block';
+                    formContainer.style.flex = '1';
+                    formContainer.style.maxWidth = '500px';
+                } else {
+                    cvPreviewContainer.style.display = 'none';
+                    formContainer.style.flex = '2';
+                    formContainer.style.maxWidth = '600px';
+                }
+                updateCVPreview();
+            };
+
+            const updateCVPreview = () => {
+                const data = {
+                    name: form.querySelector('#name-input').value || 'ناڤێ تە سێ قولی...',
+                    jobTitle: form.querySelector('#job-title-input').value || 'ناڤ و نیشانێ کاری',
+                    email: form.querySelector('#email-input').value || '...',
+                    phone: form.querySelector('#phone-input').value || '...',
+                    address: form.querySelector('#address-input').value || '...',
+                    summary: form.querySelector('#summary-input').value || 'کورتەیەک لسەر خو بنڤیسە...',
+                    experience: form.querySelector('#experience-input').value.split('\n').filter(i => i.trim()).map(i => `<li>${i}</li>`).join('') || '<li>...</li>',
+                    education: form.querySelector('#education-input').value.split('\n').filter(i => i.trim()).map(i => `<li>${i}</li>`).join('') || '<li>...</li>',
+                    skills: form.querySelector('#skills-input').value.split(',').map(i => i.trim()).filter(i => i).map(s => `<span>${s}</span>`).join('') || '<span>...</span>',
+                    picUrl: picUrl
+                };
+                const activeTemplate = templateContainer.querySelector('.active')?.dataset.templateId || 'template-1';
+                cvPreview.innerHTML = generateTemplateHTML(activeTemplate, data);
+            };
+
+            const generateTemplateHTML = (templateId, data) => {
+                const picElement = data.picUrl ? `<img src="${data.picUrl}" class="cv-pic" alt="Wêne">` : '<div class="cv-pic-placeholder"></div>';
+                return `<div class="cv-content template-1-style"><div class="cv-sidebar">${picElement}<h2 class="cv-name">${data.name}</h2><p class="cv-job-title">${data.jobTitle}</p><div class="cv-section cv-contact-info"><h3>پەیوەندی</h3><p><i class="fas fa-envelope"></i> ${data.email}</p><p><i class="fas fa-phone"></i> ${data.phone}</p><p><i class="fas fa-map-marker-alt"></i> ${data.address}</p></div><div class="cv-section"><h3>شیان</h3><div class="cv-skills">${data.skills}</div></div></div><div class="cv-main"><div class="cv-section"><h3>کورتە</h3><p>${data.summary}</p></div><div class="cv-section"><h3>شارەزاییا کاری</h3><ul>${data.experience}</ul></div><div class="cv-section"><h3>باوەرنامە</h3><ul>${data.education}</ul></div></div></div>`;
+            };
+
+            // دروستکرنا تێمپلێتان
+            const templates = [
+                { id: 'template-1', name: 'کلاسیکی' },
+                { id: 'template-2', name: 'مۆدێرن' },
+                { id: 'template-3', name: 'کریاتیڤ' }
+            ];
+
+            const createTemplateSelector = () => {
+                templateContainer.innerHTML = templates.map(template => 
+                    `<div class="template-thumb ${template.id === 'template-1' ? 'active' : ''}" data-template-id="${template.id}">
+                        <span>${template.name}</span>
+                    </div>`
+                ).join('');
+            };
+
+            // گرێدانا روودانان (Event Listeners)
+            document.getElementById('activate-pro-btn').addEventListener('click', () => {
+                const keyInput = document.getElementById('pro-key-input').value.trim().toUpperCase();
+                if (keyInput === 'BIRHATVIP') {
+                    document.getElementById('error-message').style.display = 'none';
+                    startApp(true);
+                } else {
+                    document.getElementById('error-message').style.display = 'block';
+                }
+            });
+
+            document.getElementById('free-continue-btn').addEventListener('click', () => startApp(false));
+            document.getElementById('job-opportunities-box').addEventListener('click', () => showModal(jobsModal));
+            document.getElementById('close-modal-btn').addEventListener('click', () => hideModal(jobsModal));
+            
+            form.addEventListener('click', (e) => {
+                if (e.target.classList.contains('next')) { 
+                    if (currentStep < 4) goToStep(currentStep + 1); 
+                }
+                if (e.target.classList.contains('prev')) { 
+                    if (currentStep > 1) goToStep(currentStep - 1); 
+                }
+            });
+
+            document.querySelector('.step-indicator').addEventListener('click', (e) => {
+                if (e.target.classList.contains('step')) { 
+                    goToStep(parseInt(e.target.dataset.step)); 
+                }
+            });
+
+            document.getElementById('profile-pic-input').addEventListener('change', e => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => { 
+                        picUrl = event.target.result; 
+                        updateCVPreview(); 
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            form.addEventListener('input', updateCVPreview);
+
+            // گرێدانا تێمپلێتان
+            document.addEventListener('click', (e) => {
+                if (e.target.classList.contains('template-thumb')) {
+                    document.querySelectorAll('.template-thumb').forEach(t => t.classList.remove('active'));
+                    e.target.classList.add('active');
+                    updateCVPreview();
+                }
+            });
+
+            // چاپکرن و وێنەگرتن
+            document.getElementById('print-cv-btn').addEventListener('click', () => {
+                const element = cvPreview;
+                const opt = {
+                    margin: 0,
+                    filename: 'CV.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+                html2pdf().set(opt).from(element).save();
+            });
+
+            document.getElementById('capture-cv-btn').addEventListener('click', () => {
+                html2canvas(cvPreview, { scale: 2 }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = 'CV.png';
+                    link.href = canvas.toDataURL();
+                    link.click();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
